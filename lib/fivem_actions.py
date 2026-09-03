@@ -8,6 +8,7 @@ from typing import Callable, Optional
 
 from pywinauto.base_wrapper import BaseWrapper
 
+from lib.debug_capture import save_debug_screenshot
 from lib.fivem_window import focus_window
 from lib.keystrokes import (
     press_alt_tab,
@@ -80,6 +81,9 @@ def run_inventory_cycle(
         if time.time() >= deadline:
             if logger is not None:
                 logger(f"Item not found on screen after {settings.find_timeout_seconds:.1f}s.")
+            # Taken here, before the tab below closes the inventory again -
+            # the screen we failed to match against is the whole point.
+            save_debug_screenshot("item-not-found", logger)
             break
         time.sleep(max(0.01, settings.find_poll_seconds))
 

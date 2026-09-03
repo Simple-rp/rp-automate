@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+from lib.debug_capture import save_debug_screenshot
 from lib.fivem_window import find_fivem_window
 
 Logger = Callable[[str], None]
@@ -245,6 +246,10 @@ def run_bot(
         else:
             fail_count += 1
             log(f"Failure streak: {fail_count}.")
+            # After the cycle rather than during it: this one shows the state
+            # the failure left behind, which is what the next attempt starts
+            # from - an inventory still open, a menu still up, no game at all.
+            save_debug_screenshot(f"failure-streak-{fail_count}", log)
             if fail_count >= max_failures:
                 log(
                     f"Reached {max_failures} consecutive failures (window missing or item not found). "
