@@ -1,5 +1,5 @@
 # FiveM Focus Bots
-Version: 1.1.0
+Version: 1.2.0
 
 Scripts simples pour automatiser des actions repetitives dans FiveM.
 Compatible avec le serveur: **Diamond City**.
@@ -7,6 +7,7 @@ Compatible avec le serveur: **Diamond City**.
 ## Apercu rapide
 
 - Lanceur simple avec menu (`run.bat`).
+- **FiveClickBot** : interface graphique pour le bot Ctrl+clic generique (`gui.bat`).
 - Scripts Python par metier, images dans `assets/items/`.
 - Compatible FiveM en fenetre visible, sans modification du jeu.
 
@@ -46,12 +47,55 @@ Astuce: si tu changes `requirements.txt`, supprime le fichier `.deps_installed` 
 - `scripts/diamond/ferme-cayo/recolte-menth.py`
 - `scripts/diamond/mine/recolte-pierre.py`
 - `scripts/diamond/mine/vente-acier.py`
+- `scripts/diamond/_generic/ctrl-click-position.py` (voir ci-dessous)
+
+## FiveClickBot : Ctrl+clic sur une case choisie (sans image)
+
+Bot generique qui fait la sequence classique de recolte / vente sur une **case fixe**
+de l'inventaire, au lieu de chercher l'item par image :
+
+`X -> Tab -> Ctrl+clic sur la case -> Tab -> E`
+
+### Interface graphique (recommande)
+
+Double-clique sur `gui.bat` (ou `Ctrl+Shift+B` dans VS Code, tache **FiveClickBot**).
+
+1. **Cote et case** : choisis `Gauche · inventaire` ou `Droite · coffre`, puis clique sur la case
+   dans la grille 5x5. Si la case tombe a cote (autre resolution), utilise
+   **Capturer la position avec la souris** : tu as 5 secondes pour placer la souris sur la case dans FiveM.
+2. **Options** : intervalle entre les cycles, Alt+Tab apres chaque cycle, confirmation de vente
+   (fleche bas + Entree apres E), blocage souris/clavier pendant la sequence.
+3. **Lancer** : **Tester 1 cycle** pour verifier, **Voir la position** (ouvre l'inventaire et place
+   la souris sur la case, sans cliquer), puis **Demarrer** / **Arreter**.
+
+Les reglages sont sauvegardes automatiquement dans `config/ctrl-click-position.json`.
+La fenetre se deplace en la tirant par le bandeau du haut.
+
+### Pendant chaque cycle
+
+- Un bip, puis une courte pause avant de passer sur FiveM.
+- La souris et le clavier physiques sont **bloques** le temps de la sequence (quelques secondes),
+  pour qu'un clic sur un autre ecran ne vole pas le focus a FiveM. Les touches relachees ne sont
+  jamais bloquees, le blocage se libere tout seul apres 30 s maximum, et `Ctrl+Alt+Suppr` marche toujours.
+  Pas besoin des droits administrateur. Desactivable dans les options.
+- Le focus est verifie et retente si FiveM repasse en arriere-plan.
+- A la fin (apres l'Alt+Tab), la souris revient exactement a sa position d'avant le cycle.
+
+### Version console
+
+`scripts/diamond/_generic/ctrl-click-position.py` (via `run.bat`) pose les memes questions dans le
+terminal : cote (`1` gauche / `2` droite), numero de case (1 a 25, de gauche a droite, ligne par ligne,
+ou `m` pour capturer avec la souris), intervalle, Alt+Tab, confirmation de vente. Elle partage les
+memes reglages que l'interface.
 
 ## Organisation des fichiers
 
 - Scripts: `scripts/diamond/...`
 - Images d'items: `assets/items/`
 - Lancer avec menu: `run.bat` ou `python cli.py`
+- Interface FiveClickBot: `gui.bat` ou `python gui.py`
+- Code partage: `lib/` (focus fenetre, blocage souris/clavier, clic sur case, reglages)
+- Icone de l'appli: `assets/icon/` (regeneree avec `python tools/make_icon.py`)
 
 ## Changer la vitesse (optionnel)
 
@@ -71,3 +115,5 @@ Autre option: definir `FIVEM_BOT_PYTHON` pour utiliser un Python specifique.
 - Ferme et relance `run.bat`.
 - Verifie que FiveM est ouvert et visible a l'ecran.
 - Si une image n'est pas reconnue, remplace-la dans `assets/items/`.
+- FiveClickBot clique a cote de la case : utilise **Capturer la position avec la souris**.
+- Des captures d'ecran des echecs sont enregistrees dans `debug/`.

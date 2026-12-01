@@ -181,7 +181,7 @@ def _prepare_sound_file(sound_path: str, volume: float) -> str | None:
         return sound_path
 
 
-def _play_iteration_sound() -> None:
+def play_iteration_sound() -> None:
     if winsound is None or not _sound_enabled():
         return
     kind, sound = _resolve_sound()
@@ -234,7 +234,7 @@ def run_bot(
             log(f"Debug: window found: {window is not None}")
             iteration_success = active_debug_action(window, log)
         elif window:
-            _play_iteration_sound()
+            play_iteration_sound()
             log(f"Iteration {iteration} starting....")
             iteration_success = action(window, log)
             iteration += 1
@@ -262,3 +262,6 @@ def run_bot(
         sleep_seconds = max(0.0, base_interval + random_seconds)
         log(f"next iteration in {sleep_seconds:.1f}s (fail_count: {fail_count}).")
         time.sleep(sleep_seconds)
+
+
+_play_iteration_sound = play_iteration_sound  # backward-compatible name

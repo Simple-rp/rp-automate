@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -28,11 +29,27 @@ def _log(logger: Logger, message: str) -> None:
         logger(message)
 
 
+# Window class of the GTA V / FiveM game window.
+GAME_WINDOW_CLASS = "grcWindow"
+
+
+def _window_process_id(hwnd: int) -> int:
+    process_id = ctypes.c_ulong()
+    ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(process_id))
+    return int(process_id.value)
+
+
 def find_fivem_window(title_pattern: str, logger: Logger = None) -> Optional[WindowInfo]:
-    """Return the first visible FiveM window if found."""
+    """Return the visible FiveM game window if found.
+
+    Windows of this very process are skipped (the bot GUI must never be taken
+    for the game), and the real game window (class ``grcWindow``) wins over
+    any other window whose title merely matches - a browser tab, an editor...
+    """
     try:
         title_re = re.compile(title_pattern)
-        candidates: list[WindowInfo] = []
+        own_pid = os.getpid()
+        candidates: list[tuple[WindowInfo, bool]] = []
 
         def _collect(hwnd: int, _data: object) -> bool:
             if not win32gui.IsWindowVisible(hwnd):
@@ -44,14 +61,19 @@ def find_fivem_window(title_pattern: str, logger: Logger = None) -> Optional[Win
                 return True
             if title_re.search(title) is None:
                 return True
-            candidates.append(WindowInfo(handle=hwnd, title=title))
+            if _window_process_id(hwnd) == own_pid:
+                return True
+            is_game = win32gui.GetClassName(hwnd) == GAME_WINDOW_CLASS
+            candidates.append((WindowInfo(handle=hwnd, title=title), is_game))
             return True
 
         win32gui.EnumWindows(_collect, None)
 
         if candidates:
-            _log(logger, f"Found window: '{candidates[0].title}'")
-            return candidates[0]
+            games = [window for window, is_game in candidates if is_game]
+            window = games[0] if games else candidates[0][0]
+            _log(logger, f"Found window: '{window.title}'")
+            return window
         return None
     except Exception as exc:  # pragma: no cover - defensive logging
         _log(logger, f"Failed to enumerate windows: {exc!r}")
@@ -138,31 +160,49 @@ def _set_foreground_attached(hwnd: int, logger: Logger) -> bool:
                 pass
 
 
-def focus_window(window: WindowInfo, logger: Logger = None, focus_delay_seconds: float = 0.8) -> bool:
-    """Bring the target window to foreground and focus it."""
-    hwnd = window.handle
-    try:
-        win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
-    except Exception as exc:  # pragma: no cover - defensive logging
-        _log(logger, f"Could not restore window: {exc!r}")
-        return False
-
-    focused = (
+def _try_focus_once(hwnd: int, logger: Logger) -> bool:
+    return (
         _is_foreground_window(hwnd)
         or _set_foreground_direct(hwnd, logger)
         or _set_foreground_with_alt(hwnd, logger)
         or _set_foreground_attached(hwnd, logger)
     )
 
-    if not focused:
-        _log(logger, "Could not focus window after all focus attempts.")
+
+def focus_window(
+    window: WindowInfo,
+    logger: Logger = None,
+    focus_delay_seconds: float = 0.8,
+    *,
+    attempts: int = 4,
+    retry_delay_seconds: float = 0.35,
+) -> bool:
+    """Bring the target window to foreground and make sure it *stays* there.
+
+    Each attempt runs every focus method, waits ``focus_delay_seconds`` and
+    then checks again that the window is still in front: a click on another
+    monitor right at that moment takes the foreground back, and the keys
+    would land in the wrong window.
+    """
+    hwnd = window.handle
+    try:
+        if win32gui.IsIconic(hwnd):
+            win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+    except Exception as exc:  # pragma: no cover - defensive logging
+        _log(logger, f"Could not restore window: {exc!r}")
         return False
 
-    if hasattr(window, "set_focus"):
-        try:
-            window.set_focus()
-        except Exception as exc:
-            _log(logger, f"Could not set focus via wrapper: {exc!r}")
+    for attempt in range(1, max(1, attempts) + 1):
+        if _try_focus_once(hwnd, logger):
+            time.sleep(focus_delay_seconds)
+            if _is_foreground_window(hwnd):
+                if attempt > 1:
+                    _log(logger, f"Window focused on attempt {attempt}.")
+                return True
+            _log(logger, f"Focus lost again (attempt {attempt}/{attempts}); refocusing.")
+        else:
+            _log(logger, f"Focus attempt {attempt}/{attempts} failed.")
+        time.sleep(retry_delay_seconds)
 
-    time.sleep(focus_delay_seconds)
-    return True
+    _log(logger, "Could not focus window after all focus attempts.")
+    return False
