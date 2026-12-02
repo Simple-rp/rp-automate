@@ -18,13 +18,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-import cv2
-import mss
-import numpy as np
+from lib.app_paths import data_dir
 
 Logger = Optional[Callable[[str], None]]
 
-DEBUG_DIR = Path(__file__).resolve().parents[1] / "debug"
+DEBUG_DIR = data_dir() / "debug"
 
 
 def _slug(text: str) -> str:
@@ -44,6 +42,11 @@ def save_debug_screenshot(
     all of those out of the picture.
     """
     try:
+        # Imported here: only the image bots need OpenCV, not the GUI.
+        import cv2
+        import mss
+        import numpy as np
+
         directory.mkdir(parents=True, exist_ok=True)
         # Milliseconds, because the two failure points fire within the same
         # second of each other and one must not overwrite the other.

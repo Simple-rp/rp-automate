@@ -6,9 +6,12 @@ import time
 
 import win32api
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import TYPE_CHECKING, Callable, Optional
 
-from pywinauto.base_wrapper import BaseWrapper
+if TYPE_CHECKING:  # type hints only: keeps pywinauto out of the .exe
+    from pywinauto.base_wrapper import BaseWrapper
+
+    from lib.template_clicker import TemplateClicker
 
 from lib.debug_capture import save_debug_screenshot
 from lib.fivem_window import focus_window
@@ -22,10 +25,9 @@ from lib.keystrokes import (
     press_tab,
     press_x,
 )
-from lib.template_clicker import TemplateClicker
 
 Logger = Optional[Callable[[str], None]]
-PostCycleHook = Optional[Callable[[BaseWrapper, Logger], None]]
+PostCycleHook = Optional[Callable[["BaseWrapper", Logger], None]]
 
 
 @dataclass

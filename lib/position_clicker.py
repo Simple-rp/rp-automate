@@ -19,7 +19,7 @@ from typing import Callable, Optional, Tuple
 import win32api
 import win32gui
 
-from lib.template_clicker import click_at
+from lib.mouse import click_at
 
 Logger = Optional[Callable[[str], None]]
 

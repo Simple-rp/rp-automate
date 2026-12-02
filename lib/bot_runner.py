@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+from lib.app_paths import resource_dir
 from lib.debug_capture import save_debug_screenshot
 from lib.fivem_window import find_fivem_window
 
@@ -49,7 +50,7 @@ def _sound_enabled() -> bool:
 def _resolve_sound() -> tuple[str, str | None]:
     value = os.getenv("FIVEM_BOT_SOUND", "").strip()
     if not value:
-        default_path = Path(__file__).resolve().parents[1] / "assets/sound/beep.wav"
+        default_path = resource_dir() / "assets/sound/beep.wav"
         if default_path.exists():
             return ("file", str(default_path))
         return ("beep", None)

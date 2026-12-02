@@ -10,6 +10,16 @@
       "problemMatcher": [],
       "presentation": { "reveal": "silent", "panel": "dedicated" },
       "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "FiveClickBot: build .exe",
+      "type": "process",
+      "command": "python",
+      "args": ["${workspaceFolder}/tools/build_exe.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "group": "build"
     }
   ]
 }

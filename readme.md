@@ -68,7 +68,8 @@ Double-clique sur `gui.bat` (ou `Ctrl+Shift+B` dans VS Code, tache **FiveClickBo
 3. **Lancer** : **Tester 1 cycle** pour verifier, **Voir la position** (ouvre l'inventaire et place
    la souris sur la case, sans cliquer), puis **Demarrer** / **Arreter**.
 
-Les reglages sont sauvegardes automatiquement dans `config/ctrl-click-position.json`.
+Les reglages sont sauvegardes automatiquement dans `%APPDATA%\FiveClickBot\ctrl-click-position.json`
+(les memes que l'appli soit lancee depuis le code ou depuis le .exe).
 La fenetre se deplace en la tirant par le bandeau du haut.
 
 ### Pendant chaque cycle
@@ -80,6 +81,15 @@ La fenetre se deplace en la tirant par le bandeau du haut.
   Pas besoin des droits administrateur. Desactivable dans les options.
 - Le focus est verifie et retente si FiveM repasse en arriere-plan.
 - A la fin (apres l'Alt+Tab), la souris revient exactement a sa position d'avant le cycle.
+
+### Creer le .exe (un seul fichier)
+
+Dans VS Code : *Terminal -> Run Task -> **FiveClickBot: build .exe***
+(ou `python tools/build_exe.py`). PyInstaller s'installe tout seul si besoin.
+
+Resultat : `dist/FiveClickBot_<version>_<date>-<heure>.exe` (ex. `FiveClickBot_1.2.0_20261201-0124.exe`),
+un seul fichier, sans Python a installer, que tu peux copier ou tu veux. La version se change dans
+`lib/app_info.py`. Les captures (`debug/`) sont creees a cote du .exe.
 
 ### Version console
 

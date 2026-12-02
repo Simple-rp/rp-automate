@@ -25,6 +25,8 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.append(str(ROOT_DIR))
 
+from lib.app_info import APP_ID, APP_NAME, APP_VERSION
+from lib.app_paths import resource_dir
 from lib.bot_runner import play_iteration_sound
 from lib.fivem_actions import ActionSettings, run_inventory_cycle
 from lib.fivem_window import find_fivem_window, focus_window
@@ -48,7 +50,7 @@ RANDOM_RANGE = (-2.0, 4.0)
 CAPTURE_COUNTDOWN_SECONDS = 5
 PREVIEW_SECONDS = 3.0
 CORNER_RADIUS = 16
-ICON_DIR = ROOT_DIR / "assets/icon"
+ICON_DIR = resource_dir() / "assets/icon"
 
 # Win32 constants for the borderless window
 GWL_STYLE = -16
@@ -65,8 +67,6 @@ IMAGE_ICON = 1
 LR_LOADFROMFILE = 0x0010
 SM_CXICON, SM_CYICON, SM_CXSMICON, SM_CYSMICON = 11, 12, 49, 50
 
-APP_NAME = "FiveClickBot"
-APP_ID = "FiveClickBot.App"
 
 # Palette
 BG = "#14161b"
@@ -173,7 +173,7 @@ class GenericBotApp:
             drag_widgets.append(logo)
         title = tk.Label(header, text=APP_NAME, bg=BG, fg=TEXT, font=FONT_TITLE)
         title.pack(side=tk.LEFT, pady=(10, 0))
-        tag = tk.Label(header, text="Ctrl+clic générique", bg=BG, fg=MUTED, font=FONT)
+        tag = tk.Label(header, text=f"Ctrl+clic générique · v{APP_VERSION}", bg=BG, fg=MUTED, font=FONT)
         tag.pack(side=tk.LEFT, pady=(14, 0), padx=(10, 0))
         drag_widgets.append(tag)
         close_btn = FlatButton(header, "✕", self.on_close, bg=BG, hover=DANGER, font=FONT, padx=12, pady=4)

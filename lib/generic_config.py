@@ -7,9 +7,16 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional, Tuple
 
+from lib.app_paths import PROJECT_ROOT, data_dir, settings_dir
 from lib.position_clicker import GRID_COLUMNS, GRID_ROWS, slot_fraction
 
-CONFIG_PATH = Path(__file__).resolve().parents[1] / "config/ctrl-click-position.json"
+# %APPDATA%\FiveClickBot\ctrl-click-position.json
+CONFIG_PATH = settings_dir() / "ctrl-click-position.json"
+# Where older versions saved it: read once if nothing exists in AppData yet.
+LEGACY_CONFIG_PATHS = (
+    data_dir() / "config/ctrl-click-position.json",
+    PROJECT_ROOT / "config/ctrl-click-position.json",
+)
 SIDE_LABELS = {"left": "gauche (ton inventaire)", "right": "droite (coffre)"}
 
 
@@ -57,6 +64,9 @@ def _slot_at(side: str, fraction: Tuple[float, float]) -> Optional[int]:
 
 
 def load_config(path: Path = CONFIG_PATH) -> Optional[GenericConfig]:
+    if path == CONFIG_PATH and not path.exists():
+        # The next save writes to AppData, which completes the migration.
+        path = next((legacy for legacy in LEGACY_CONFIG_PATHS if legacy.exists()), path)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         # "fraction" = format of the first version of the script.
